@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle Pro - Trivia Contable</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .shake-animation {
+            animation: shake 0.15s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-15px);
+            }
+
+            75% {
+                transform: translateX(15px);
+            }
+        }
+
+        @keyframes pulse-strong {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .animate-pulse-strong {
+            animation: pulse-strong 1.5s ease-in-out infinite;
+        }
+
+        .bg-pattern {
+            background-image: radial-gradient(#94a3b8 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .hidden-card {
+            opacity: 0;
+            transform: scale(0) rotate(12deg);
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-4 select-none overflow-x-hidden relative">
+    <div class="fixed inset-0 pointer-events-none opacity-20 bg-pattern"></div>
+
+    <div class="relative max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 pt-2">
+            <div class="flex items-center gap-4">
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="trophy" class="text-amber-500 w-8 h-8"></i>
+                        <h1
+                            class="text-5xl font-black italic tracking-tighter bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent uppercase leading-tight">
+                            Puzzle Pro
+                        </h1>
+                    </div>
+                    <p class="text-slate-400 text-[10px] font-black tracking-[0.4em] uppercase">Repaso Final • 3º Medio
+                        C</p>
+                </div>
+                <button id="muteBtn"
+                    class="p-3 bg-white border-2 border-blue-400 rounded-2xl shadow-lg transition-all active:scale-90">
+                    <i data-lucide="volume-2" id="volIcon" class="text-blue-600"></i>
+                </button>
+            </div>
+
+            <div class="flex gap-4">
+                <div id="card-alfa"
+                    class="px-10 py-4 rounded-[2rem] border-b-[8px] bg-white border-blue-600 text-blue-600 shadow-lg min-w-[180px] text-center transition-all">
+                    <p class="text-[10px] font-black mb-1 uppercase tracking-[0.2em] opacity-50">EQUIPO ALFA</p>
+                    <p id="score-alfa" class="text-5xl font-black italic tabular-nums">0</p>
+                </div>
+                <div id="card-beta"
+                    class="px-10 py-4 rounded-[2rem] border-b-[8px] bg-white border-orange-500 text-orange-600 shadow-lg min-w-[180px] text-center transition-all">
+                    <p class="text-[10px] font-black mb-1 uppercase tracking-[0.2em] opacity-50">EQUIPO BETA</p>
+                    <p id="score-beta" class="text-5xl font-black italic tabular-nums">0</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Category Headers -->
+        <div class="grid grid-cols-3 gap-4 mb-2 px-1">
+            <div
+                class="text-center py-3 bg-white/80 backdrop-blur rounded-t-[2rem] shadow-sm border-x border-t border-slate-200">
+                <span class="text-sm md:text-lg font-black uppercase text-slate-400 tracking-wider">Bienes y
+                    Sectores</span>
+            </div>
+            <div
+                class="text-center py-3 bg-white/80 backdrop-blur rounded-t-[2rem] shadow-sm border-x border-t border-slate-200">
+                <span class="text-sm md:text-lg font-black uppercase text-slate-400 tracking-wider">Sistemas y
+                    Normas</span>
+            </div>
+            <div
+                class="text-center py-3 bg-white/80 backdrop-blur rounded-t-[2rem] shadow-sm border-x border-t border-slate-200">
+                <span class="text-sm md:text-lg font-black uppercase text-slate-400 tracking-wider">Cuentas y
+                    Estados</span>
+            </div>
+        </div>
+
+        <!-- Main Board -->
+        <div class="relative shadow-2xl rounded-[3rem] overflow-hidden border-4 border-white bg-white">
+            <div
+                class="absolute inset-0 bg-white flex flex-col items-center justify-center p-4 text-center select-none pointer-events-none overflow-hidden">
+                <i data-lucide="heart" class="text-rose-500 fill-rose-500 w-32 h-32 animate-pulse-strong mb-2"></i>
+                <h2
+                    class="text-[8rem] md:text-[10rem] font-black text-slate-800 italic leading-[0.8] mb-2 tracking-tighter">
+                    3º C</h2>
+                <h3
+                    class="text-[5rem] md:text-[6rem] font-black text-blue-600/20 italic leading-[0.8] tracking-tighter uppercase mb-6">
+                    Los Mejores</h3>
+                <p
+                    class="text-3xl md:text-4xl font-black text-rose-400 uppercase tracking-widest italic border-y-4 border-rose-100 py-2">
+                    Los voy a extrañar
+                </p>
+                <div class="mt-10 flex gap-4">
+                    <div class="w-3 h-3 rounded-full bg-slate-100"></div>
+                    <div class="w-3 h-3 rounded-full bg-slate-100"></div>
+                    <div class="w-3 h-3 rounded-full bg-slate-100"></div>
+                </div>
+            </div>
+
+            <div id="gameBoard" class="relative grid grid-cols-3 grid-rows-6 gap-2 aspect-[16/10] p-4 bg-transparent">
+                <!-- Cards will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-6 text-center pb-8 flex flex-col items-center gap-4">
+            <p
+                class="text-slate-400 text-[10px] font-bold uppercase tracking-widest bg-white px-6 py-2 rounded-full shadow-sm border border-slate-100">
+                Mecánica: Error = Doble al rival
+            </p>
+            <button onclick="resetGame()"
+                class="text-slate-300 hover:text-rose-500 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 transition-colors">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> REINICIAR TABLERO
+            </button>
+        </div>
+    </div>
+
+    <!-- Question Modal -->
+    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/90 backdrop-blur-xl">
+        <div id="modalContent"
+            class="bg-white text-slate-900 w-full max-w-3xl rounded-[3.5rem] p-10 shadow-2xl border-t-[20px] border-blue-600 transition-all">
+            <div class="flex justify-between items-center mb-8">
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Categoría</span>
+                    <span id="modalCat"
+                        class="bg-blue-50 text-blue-700 px-5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider">Categoría</span>
+                </div>
+                <div id="timerContainer" class="flex flex-col items-end font-mono font-black text-slate-300">
+                    <span class="text-[10px] uppercase tracking-widest mb-1">Cronómetro</span>
+                    <div class="flex items-center gap-2 text-6xl leading-none">
+                        <i data-lucide="clock" class="w-10 h-10"></i> <span id="timerText">20</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2 id="modalQ" class="text-3xl md:text-5xl font-black mb-12 leading-tight text-slate-800 tracking-tight">
+                Pregunta aquí
+            </h2>
+
+            <div id="answerBox"
+                class="hidden mb-8 p-8 bg-emerald-50 border-4 border-emerald-100 rounded-[2.5rem] text-center">
+                <p class="text-[10px] font-black text-emerald-600 uppercase mb-2 tracking-widest">Respuesta Correcta</p>
+                <p id="modalA" class="text-2xl md:text-3xl font-bold italic text-emerald-900">"Respuesta"</p>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <button id="revealBtn" onclick="revealAnswer()"
+                    class="w-full bg-slate-900 text-white py-8 rounded-[2rem] font-black text-3xl shadow-2xl hover:bg-slate-800 transition-transform active:scale-95">
+                    REVELAR RESPUESTA
+                </button>
+
+                <div id="actionBtns" class="hidden grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <button onclick="handleCorrect('alfa')"
+                            class="w-full bg-blue-600 text-white py-6 rounded-[1.5rem] font-black text-xl flex items-center justify-center gap-2 hover:bg-blue-700 shadow-lg">
+                            ALFA OK
+                        </button>
+                        <button onclick="handleIncorrect('alfa')"
+                            class="text-red-400 font-black text-[10px] uppercase tracking-widest py-2 px-4 hover:bg-red-50 rounded-xl transition-all w-full border border-red-50">
+                            Error Alfa (Beta +2x)
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <button onclick="handleCorrect('beta')"
+                            class="w-full bg-orange-500 text-white py-6 rounded-[1.5rem] font-black text-xl flex items-center justify-center gap-2 hover:bg-orange-600 shadow-lg">
+                            BETA OK
+                        </button>
+                        <button onclick="handleIncorrect('beta')"
+                            class="text-red-400 font-black text-[10px] uppercase tracking-widest py-2 px-4 hover:bg-red-50 rounded-xl transition-all w-full border border-red-50">
+                            Error Beta (Alfa +2x)
+                        </button>
+                    </div>
+                </div>
+                <button onclick="closeModal()"
+                    class="text-slate-300 text-[10px] font-black uppercase mt-4 hover:text-slate-500 transition-colors tracking-widest text-center">Ignorar
+                    pregunta</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let scores = { alfa: 0, beta: 0 };
+        let revealed = new Array(18).fill(false);
+        let currentIdx = null;
+        let timeLeft = 20;
+        let timerActive = false;
+        let isMuted = false;
+        let timerInterval;
+        let userInteracted = false;
+
+        const questions = [
+            { pts: 10, q: "¿Cómo define el Código Civil (Art. 565) a los bienes que tienen un ser real y se perciben con los sentidos?", a: "Bienes Corporales", cat: "Bienes y Sectores" },
+            { pts: 10, q: "¿Cuál es el objetivo principal de la contabilidad como sistema de información?", a: "Proporcionar información para la toma de decisiones y control", cat: "Sistemas y Normas" },
+            { pts: 10, q: "¿Cuál es la ecuación contable fundamental?", a: "Activo = Pasivo + Patrimonio", cat: "Cuentas y Estados" },
+            { pts: 20, q: "¿A qué sector pertenece una empresa constructora que edifica viviendas e infraestructura?", a: "Sector Secundario", cat: "Bienes y Sectores" },
+            { pts: 20, q: "¿Qué principio establece que 'la empresa es distinta a sus dueños'?", a: "Principio de Entidad Contable", cat: "Sistemas y Normas" },
+            { pts: 20, q: "¿Qué factor clave permite clasificar un activo como 'Corriente'?", a: "Su Liquidez (capacidad de convertirse en efectivo en menos de 1 año)", cat: "Cuentas y Estados" },
+            { pts: 30, q: "Los bienes que se destruyen con su primer uso, como el café o el papel, son:", a: "Bienes Consumibles", cat: "Bienes y Sectores" },
+            { pts: 30, q: "¿Qué indica el principio de 'Devengado'?", a: "Resultados se registran cuando ocurre el hecho, aunque se pague después", cat: "Sistemas y Normas" },
+            { pts: 30, q: "¿Cómo se clasifica contablemente la 'Mercadería' en una tienda?", a: "Activo Corriente", cat: "Cuentas y Estados" },
+            { pts: 40, q: "Según la Ley 21.420 (desde 2023), ¿cuál es la tasa general de IVA para la mayoría de los servicios en Chile?", a: "19%", cat: "Bienes y Sectores" },
+            { pts: 40, q: "¿Cuál es el propósito fundamental de las normas IFRS (NIIF) a nivel mundial?", a: "Estandarizar la información financiera globalmente", cat: "Sistemas y Normas" },
+            { pts: 40, q: "¿Qué informe se describe como 'la fotografía de lo que tengo y debo'?", a: "Balance General", cat: "Cuentas y Estados" },
+            { pts: 50, q: "¿A qué sector económico corresponde el desarrollo de software y procesamiento de datos?", a: "Sector Cuaternario", cat: "Bienes y Sectores" },
+            { pts: 50, q: "¿Cuál es el primer paso indispensable para generar información fidedigna en contabilidad?", a: "Recopilación de datos y documentos (Facturas, boletas, etc)", cat: "Sistemas y Normas" },
+            { pts: 50, q: "¿Por qué el 'IVA Crédito Fiscal' se clasifica como un Activo Corriente?", a: "Porque es un derecho a recuperar dinero o compensar impuestos", cat: "Cuentas y Estados" },
+            { pts: 60, q: "Si el Activo es 1.200.000 y el Patrimonio es 800.000, ¿a cuánto asciende el Pasivo?", a: "400.000", cat: "Cuentas y Estados" },
+            { pts: 60, q: "¿Qué tipo de contabilidad se rige por las NIIF/NIC y mide el pasado/presente anualmente?", a: "Contabilidad Financiera", cat: "Sistemas y Normas" },
+            { pts: 60, q: "Los bienes que consisten en meros derechos, como los créditos, se llaman:", a: "Bienes Incorporales", cat: "Bienes y Sectores" }
+        ];
+
+        // Audio Objects
+        const sounds = {
+            lobby: new Audio('https://cdn.pixabay.com/audio/2022/01/18/audio_d0a13f69d2.mp3'),
+            tension: new Audio('https://cdn.pixabay.com/audio/2022/03/10/audio_c8c8a73420.mp3'),
+            correct: new Audio('https://cdn.pixabay.com/audio/2021/08/04/audio_bb630cc098.mp3'),
+            timeout: new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_2910799447.mp3'),
+            lose: new Audio('https://cdn.pixabay.com/audio/2024/02/09/audio_946766487e.mp3')
+        };
+
+        sounds.lobby.loop = true;
+        sounds.tension.loop = true;
+        sounds.lobby.volume = 0.3;
+
+        // Wrapper function to handle play errors (Autoplay policies)
+        async function playSound(sound) {
+            if (isMuted) return;
+            try {
+                // Reset playhead for effects
+                if (sound !== sounds.lobby && sound !== sounds.tension) {
+                    sound.currentTime = 0;
+                }
+                await sound.play();
+            } catch (err) {
+                console.warn("Audio play blocked by browser:", err);
+            }
+        }
+
+        function initBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            questions.forEach((q, i) => {
+                const btn = document.createElement('button');
+                btn.id = `card-${i}`;
+                btn.onclick = () => {
+                    if (!userInteracted) {
+                        userInteracted = true;
+                    }
+                    openQuestion(i);
+                };
+
+                let bgClass = "bg-blue-600 hover:bg-blue-700";
+                if (i % 3 === 1) bgClass = "bg-emerald-600 hover:bg-emerald-700";
+                if (i % 3 === 2) bgClass = "bg-indigo-600 hover:bg-indigo-700";
+
+                btn.className = `${bgClass} relative flex flex-col items-center justify-center transition-all duration-700 rounded-[1.5rem] shadow-lg hover:-translate-y-1 active:scale-95 p-4`;
+                btn.innerHTML = `
+                    <span class="text-5xl md:text-7xl font-black text-white italic leading-none">${q.pts}</span>
+                    <span class="text-[10px] font-bold text-white/40 uppercase tracking-[0.3em] mt-1">Puntos</span>
+                `;
+                board.appendChild(btn);
+            });
+            lucide.createIcons();
+
+            // Try to play lobby on load, will likely fail until first click
+            playSound(sounds.lobby);
+        }
+
+        function openQuestion(index) {
+            if (revealed[index]) return;
+            currentIdx = index;
+            timeLeft = 20;
+
+            document.getElementById('modalCat').innerText = questions[index].cat;
+            document.getElementById('modalQ').innerText = questions[index].q;
+            document.getElementById('modalA').innerText = `"${questions[index].a}"`;
+            document.getElementById('timerText').innerText = timeLeft;
+
+            document.getElementById('answerBox').classList.add('hidden');
+            document.getElementById('actionBtns').classList.add('hidden');
+            document.getElementById('revealBtn').classList.remove('hidden');
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modal').classList.add('flex');
+
+            sounds.lobby.pause();
+            playSound(sounds.tension);
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerActive = true;
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    document.getElementById('timerText').innerText = timeLeft;
+                    if (timeLeft < 6) {
+                        document.getElementById('timerContainer').classList.add('text-red-500', 'animate-pulse');
+                    }
+                } else {
+                    clearInterval(timerInterval);
+                    timerActive = false;
+                    playSound(sounds.timeout);
+                }
+            }, 1000);
+        }
+
+        function revealAnswer() {
+            clearInterval(timerInterval);
+            timerActive = false;
+            document.getElementById('revealBtn').classList.add('hidden');
+            document.getElementById('answerBox').classList.remove('hidden');
+            document.getElementById('actionBtns').classList.remove('hidden');
+        }
+
+        function handleCorrect(team) {
+            sounds.tension.pause();
+            playSound(sounds.correct);
+
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: team === 'alfa' ? ['#3b82f6', '#ffffff'] : ['#f97316', '#ffffff']
+            });
+
+            scores[team] += questions[currentIdx].pts;
+            updateScores();
+            markUsed();
+        }
+
+        function handleIncorrect(failTeam) {
+            sounds.tension.pause();
+            playSound(sounds.lose);
+
+            const winTeam = failTeam === 'alfa' ? 'beta' : 'alfa';
+            const bonus = questions[currentIdx].pts * 2;
+
+            document.getElementById('modalContent').classList.add('shake-animation', 'border-red-500');
+            document.getElementById(`card-${failTeam}`).classList.add('bg-red-600', 'border-red-800', 'text-white', 'scale-110', 'rotate-2');
+
+            setTimeout(() => {
+                scores[winTeam] += bonus;
+                updateScores();
+                document.getElementById('modalContent').classList.remove('shake-animation', 'border-red-500');
+                document.getElementById(`card-${failTeam}`).classList.remove('bg-red-600', 'border-red-800', 'text-white', 'scale-110', 'rotate-2');
+                markUsed();
+            }, 1200);
+        }
+
+        function markUsed() {
+            revealed[currentIdx] = true;
+            document.getElementById(`card-${currentIdx}`).classList.add('hidden-card');
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.getElementById('modal').classList.remove('flex');
+            document.getElementById('timerContainer').classList.remove('text-red-500', 'animate-pulse');
+            sounds.tension.pause();
+            playSound(sounds.lobby);
+            clearInterval(timerInterval);
+        }
+
+        function updateScores() {
+            document.getElementById('score-alfa').innerText = scores.alfa;
+            document.getElementById('score-beta').innerText = scores.beta;
+        }
+
+        function resetGame() {
+            scores = { alfa: 0, beta: 0 };
+            revealed = new Array(18).fill(false);
+            updateScores();
+            initBoard();
+        }
+
+        // Audio Toggle
+        document.getElementById('muteBtn').onclick = () => {
+            if (!userInteracted) userInteracted = true;
+            isMuted = !isMuted;
+            const icon = document.getElementById('volIcon');
+            if (isMuted) {
+                icon.setAttribute('data-lucide', 'volume-x');
+                icon.classList.remove('animate-pulse');
+                sounds.lobby.pause();
+                sounds.tension.pause();
+            } else {
+                icon.setAttribute('data-lucide', 'volume-2');
+                icon.classList.add('animate-pulse');
+                if (!document.getElementById('modal').classList.contains('hidden')) {
+                    playSound(sounds.tension);
+                } else {
+                    playSound(sounds.lobby);
+                }
+            }
+            lucide.createIcons();
+        };
+
+        window.onload = initBoard;
+    </script>
+</body>
+
+</html>
